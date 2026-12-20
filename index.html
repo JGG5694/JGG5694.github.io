@@ -172,13 +172,16 @@
     .game small .label { color: var(--faint); margin-right: 0.5em; }
     .game .playing { color: var(--online); }
     .wip-list li { position: relative; }
-    .game-dc { position: absolute; right: calc(0.4rem * var(--s)); top: 50%; display: flex; align-items: center; justify-content: center;
-      width: calc(32px * var(--s)); height: calc(32px * var(--s)); border-radius: calc(8px * var(--s)); color: var(--dim);
-      opacity: 0; transform: translate(6px, -50%); transition: opacity 0.2s, transform 0.25s cubic-bezier(.2,.8,.2,1), color 0.15s, background 0.15s; }
-    .game-dc svg { width: calc(18px * var(--s)); height: calc(18px * var(--s)); }
-    .wip-list li:hover .game-dc, .game-dc:focus-visible { opacity: 1; transform: translate(0, -50%); }
-    .game-dc:hover { color: #fff; background: #5865f2; }
-    @media (hover: none) { .game-dc { opacity: 1; transform: translate(0, -50%); } }
+    /* boutons qui apparaissent au survol d'un jeu (Discord, X…) */
+    .game-links { position: absolute; right: calc(0.4rem * var(--s)); top: 50%; display: flex; gap: calc(0.2rem * var(--s));
+      opacity: 0; transform: translate(6px, -50%); transition: opacity 0.2s, transform 0.25s cubic-bezier(.2,.8,.2,1); }
+    .wip-list li:hover .game-links, .game-links:focus-within { opacity: 1; transform: translate(0, -50%); }
+    .game-btn { display: flex; align-items: center; justify-content: center; width: calc(32px * var(--s)); height: calc(32px * var(--s));
+      border-radius: calc(8px * var(--s)); color: var(--dim); transition: color 0.15s, background-color 0.15s; }
+    .game-btn svg { width: calc(17px * var(--s)); height: calc(17px * var(--s)); }
+    .game-btn.dc:hover { color: #fff; background: #5865f2; }
+    .game-btn.x:hover { color: var(--bg); background: var(--text); }
+    @media (hover: none) { .game-links { opacity: 1; transform: translate(0, -50%); } }
 
     /* ── WORK ── */
     .work { margin-top: calc(4rem * var(--s)); }
@@ -373,10 +376,11 @@ const CONFIG = {
 /* WHAT I'M WORKING ON — tes jeux Roblox. url = lien roblox.com/games/... (icône + joueurs en ligne auto).
    Laisse url vide si le jeu n'est pas encore public. Liste vide = bouton caché. */
 const GAMES = [
-  { name: "aftershift", role: "basically everything", roleFr: "un peu de tout", url: "https://www.roblox.com/games/97049467136477/AFTERSHIFT", universeId: 10696463443, discord: "https://discord.gg/Y5gAFdphZ" },
+  { name: "aftershift", role: "basically everything", roleFr: "un peu de tout", url: "https://www.roblox.com/games/97049467136477/AFTERSHIFT", universeId: 10696463443, discord: "https://discord.gg/Y5gAFdphZ", x: "https://x.com/ZKRxJGG" },
   { name: "elder gate", role: "main animator", roleFr: "animateur principal", url: "https://www.roblox.com/games/104403529162136/Elder-Gate" },
   // icon: "icons/jeu.png"  -> optionnel, remplace l'icône auto
   // discord: "https://discord.gg/..."  -> optionnel, bouton Discord au survol
+  // x: "https://x.com/..."  -> optionnel, bouton X au survol
   // roleFr: "..."  -> optionnel, rôle affiché quand le site est en français
 ];
 
@@ -455,7 +459,7 @@ const I18N = {
     notListening: 'not listening to anything',
     act_studio: 'Working in Roblox Studio', act_blender: 'Working in Blender', act_code: 'Coding in {n}',
     act_moon: 'Animating in Moon Animator', act_draw: 'Drawing in {n}', act_roblox: 'Playing Roblox', act_other: 'Playing {n}',
-    joinDiscord: 'Join the Discord', dmMe: 'DM me on Discord', openDiscord: 'Open my Discord profile',
+    joinDiscord: 'Join the Discord', followX: 'Follow on X', dmMe: 'DM me on Discord', openDiscord: 'Open my Discord profile',
   },
   fr: {
     hi: 'salut, moi c\'est', sub: 'animateur roblox & un peu de tout le reste.',
@@ -467,7 +471,7 @@ const I18N = {
     notListening: "n'écoute rien",
     act_studio: 'Bosse sur Roblox Studio', act_blender: 'Bosse sur Blender', act_code: 'Code sur {n}',
     act_moon: 'Anime sur Moon Animator', act_draw: 'Dessine sur {n}', act_roblox: 'Joue à Roblox', act_other: 'Joue à {n}',
-    joinDiscord: 'Rejoindre le Discord', dmMe: 'Écris-moi sur Discord', openDiscord: 'Ouvrir mon profil Discord',
+    joinDiscord: 'Rejoindre le Discord', followX: 'Suivre sur X', dmMe: 'Écris-moi sur Discord', openDiscord: 'Ouvrir mon profil Discord',
   },
 };
 let LANG = document.documentElement.lang === 'fr' ? 'fr' : 'en';
@@ -737,8 +741,8 @@ PROJECTS.forEach((p, idx) => {
     const th = el('span', 'w-thumb'); const m = makeThumb(p, idx);
     if (m) { th.append(m); if (p.demo) autoplay.observe(m); }
     if (p.clip && !isImg(p.clip)) th.append(el('span', 'w-play', '▶'));
-    const tx = el('span', 'w-text'); tx.append(el('span', 'w-title', tx(p, 'title')), meta);
-    row.append(th, tx);
+    const wt = el('span', 'w-text'); wt.append(el('span', 'w-title', tx(p, 'title')), meta);
+    row.append(th, wt);
   } else {
     row.append(el('span', 'w-title', tx(p, 'title')), meta);
     peekMedia[idx] = makeMedia(p, idx);
@@ -907,10 +911,16 @@ if (GAMES.length) {
     };
     fillRole(); addEventListener('langchange', fillRole);
     info.append(b, sm); row.append(icon, info); li.append(row); list.append(li);
-    if (g.discord) {
-      const dcb = el('a', 'game-dc'); dcb.href = g.discord; dcb.target = '_blank'; dcb.rel = 'noopener';
-      dcb.innerHTML = ICONS.discord; dcb.setAttribute('aria-label', `${t('joinDiscord')} — ${g.name}`); dcb.title = t('joinDiscord');
-      li.append(dcb);
+    if (g.discord || g.x) {
+      const box = el('span', 'game-links');
+      const btn = (cls, url, icon, key) => {
+        const a = el('a', 'game-btn ' + cls); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = icon;
+        const lab = () => { a.title = t(key); a.setAttribute('aria-label', `${t(key)} — ${g.name}`); };
+        lab(); addEventListener('langchange', lab); box.append(a);
+      };
+      if (g.discord) btn('dc', g.discord, ICONS.discord, 'joinDiscord');
+      if (g.x) btn('x', g.x, ICONS.x, 'followX');
+      li.append(box);
     }
     g._icon = icon; g._sm = sm;
   });
