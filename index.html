@@ -906,13 +906,19 @@ if (GAMES.length) {
   const workSec = document.querySelector('.work');
   const makeRoom = () => {
     if (!workSec) return;
+    // on mesure sans transition (sinon on lit une position en plein glissement), puis on anime vers la bonne valeur
+    const before = getComputedStyle(workSec).marginTop;
+    workSec.style.transition = 'none';
     workSec.style.marginTop = '';
-    if (getComputedStyle(drawer).position !== 'absolute' || toggle.getAttribute('aria-expanded') !== 'true') return;
-    const list = drawer.querySelector('.wip-list');
-    const bottom = drawer.getBoundingClientRect().top + list.scrollHeight + 24;   // bas de la liste une fois ouverte
-    const top = workSec.getBoundingClientRect().top;
-    const over = bottom - top;
-    if (over > 0) workSec.style.marginTop = `calc(4rem * var(--s) + ${Math.ceil(over)}px)`;
+    let target = '';
+    if (getComputedStyle(drawer).position === 'absolute' && toggle.getAttribute('aria-expanded') === 'true') {
+      const bottom = drawer.getBoundingClientRect().top + drawer.querySelector('.wip-list').scrollHeight + 60;   // 60 = espace sous la liste
+      const over = bottom - workSec.getBoundingClientRect().top;
+      if (over > 0) target = (parseFloat(getComputedStyle(workSec).marginTop) + Math.ceil(over)) + 'px';
+    }
+    workSec.style.marginTop = before; workSec.offsetWidth;
+    workSec.style.transition = '';
+    workSec.style.marginTop = target;
   };
   const setOpen = open => { toggle.setAttribute('aria-expanded', open); drawer.classList.toggle('open', open); requestAnimationFrame(makeRoom); };
   addEventListener('resize', makeRoom);
