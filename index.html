@@ -904,6 +904,8 @@ if (GAMES.length) {
   const list = $('#wip-list'), toggle = $('#wip-toggle'), drawer = $('#wip-drawer');
   // Sur PC la liste se déroule par-dessus la page : si elle déborde sur « my work », on descend « my work » juste ce qu'il faut
   const workSec = document.querySelector('.work');
+  // position réelle dans la page, sans les animations d'apparition (transform)
+  const pageTop = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };
   const makeRoom = () => {
     if (!workSec) return;
     // on mesure sans transition (sinon on lit une position en plein glissement), puis on anime vers la bonne valeur
@@ -912,8 +914,8 @@ if (GAMES.length) {
     workSec.style.marginTop = '';
     let target = '';
     if (getComputedStyle(drawer).position === 'absolute' && toggle.getAttribute('aria-expanded') === 'true') {
-      const bottom = drawer.getBoundingClientRect().top + drawer.querySelector('.wip-list').scrollHeight + 60;   // 60 = espace sous la liste
-      const over = bottom - workSec.getBoundingClientRect().top;
+      const bottom = pageTop(drawer) + drawer.querySelector('.wip-list').scrollHeight + 24;   // 24 = espace sous la liste
+      const over = bottom - pageTop(workSec);
       if (over > 0) target = (parseFloat(getComputedStyle(workSec).marginTop) + Math.ceil(over)) + 'px';
     }
     workSec.style.marginTop = before; workSec.offsetWidth;
@@ -924,7 +926,12 @@ if (GAMES.length) {
   addEventListener('resize', makeRoom);
   addEventListener('load', makeRoom);
   // recalcul quand le haut de page change de taille (statut Discord qui arrive, icônes, police…)
-  const topSec = document.querySelector('.top'); if (topSec && window.ResizeObserver) new ResizeObserver(() => makeRoom()).observe(topSec);
+  if (window.ResizeObserver) {
+    // on surveille aussi la colonne du profil : le statut Discord décale la liste sans changer la taille de .top
+    const ro = new ResizeObserver(() => makeRoom());
+    ro.observe(list);
+    for (let e = drawer.parentElement; e && e !== document.body; e = e.parentElement) { if (!e.contains(workSec)) ro.observe(e); }
+  }
   addEventListener('langchange', () => setTimeout(makeRoom, 300));
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   setOpen(true);   // déroulé de base (PC et mobile) ; un clic le replie
