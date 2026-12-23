@@ -189,7 +189,7 @@
     @media (hover: none) { .game-links { opacity: 1; transform: translate(0, -50%); } }
 
     /* ── WORK ── */
-    .work { margin-top: calc(4rem * var(--s)); }
+    .work { margin-top: calc(4rem * var(--s)); transition: margin-top 0.35s cubic-bezier(.2,.8,.2,1); }
     .work-soon { display: flex; align-items: center; gap: calc(1.2rem * var(--s)); color: var(--faint); }
     .work-soon::before, .work-soon::after { content: ''; flex: 1; height: calc(1px * var(--s)); background: var(--surface); }
     .work-soon[hidden] { display: none; }
@@ -902,7 +902,24 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(
 if (GAMES.length) {
   $('#wip').hidden = false;
   const list = $('#wip-list'), toggle = $('#wip-toggle'), drawer = $('#wip-drawer');
-  const setOpen = open => { toggle.setAttribute('aria-expanded', open); drawer.classList.toggle('open', open); };
+  // Sur PC la liste se déroule par-dessus la page : si elle déborde sur « my work », on descend « my work » juste ce qu'il faut
+  const workSec = document.querySelector('.work');
+  const makeRoom = () => {
+    if (!workSec) return;
+    workSec.style.marginTop = '';
+    if (getComputedStyle(drawer).position !== 'absolute' || toggle.getAttribute('aria-expanded') !== 'true') return;
+    const list = drawer.querySelector('.wip-list');
+    const bottom = drawer.getBoundingClientRect().top + list.scrollHeight + 24;   // bas de la liste une fois ouverte
+    const top = workSec.getBoundingClientRect().top;
+    const over = bottom - top;
+    if (over > 0) workSec.style.marginTop = `calc(4rem * var(--s) + ${Math.ceil(over)}px)`;
+  };
+  const setOpen = open => { toggle.setAttribute('aria-expanded', open); drawer.classList.toggle('open', open); requestAnimationFrame(makeRoom); };
+  addEventListener('resize', makeRoom);
+  addEventListener('load', makeRoom);
+  // recalcul quand le haut de page change de taille (statut Discord qui arrive, icônes, police…)
+  const topSec = document.querySelector('.top'); if (topSec && window.ResizeObserver) new ResizeObserver(() => makeRoom()).observe(topSec);
+  addEventListener('langchange', () => setTimeout(makeRoom, 300));
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   setOpen(true);   // déroulé de base (PC et mobile) ; un clic le replie
   GAMES.forEach(g => {
