@@ -175,7 +175,7 @@
     .i18n-swap .game-status { opacity: 0; }
     .game-status.st-discontinued { color: var(--dnd); }
     .game-status.st-paused { color: var(--idle); }
-    .game-status.st-active { color: var(--online); }
+    .game-status.st-active, .game-status.st-dev { color: var(--online); }
     .wip-list li { position: relative; }
     /* boutons qui apparaissent au survol d'un jeu (Discord, X…) */
     .game-links { position: absolute; right: calc(0.4rem * var(--s)); top: 50%; display: flex; gap: calc(0.2rem * var(--s));
@@ -381,13 +381,13 @@ const CONFIG = {
 /* WHAT I'M WORKING ON — tes jeux Roblox. url = lien roblox.com/games/... (icône + joueurs en ligne auto).
    Laisse url vide si le jeu n'est pas encore public. Liste vide = bouton caché. */
 const GAMES = [
- { name: "anime disasters survival", status: "paused", role: "basically everything", roleFr: "un peu de tout", url: "" },
+  { name: "anime disasters survival", status: "dev", role: "basically everything", roleFr: "un peu de tout", url: "https://www.roblox.com/games/122836705404966/ANIME-DISASTERS-SURVIVAL" },
   { name: "aftershift", status: "discontinued", role: "basically everything", roleFr: "un peu de tout", url: "https://www.roblox.com/games/97049467136477/AFTERSHIFT", universeId: 10696463443, discord: "https://discord.gg/Y5gAFdphZ", x: "https://x.com/ZKRxJGG" },
   { name: "elder gate", status: "paused", role: "main animator", roleFr: "animateur principal", url: "https://www.roblox.com/games/104403529162136/Elder-Gate" },
   // icon: "icons/jeu.png"  -> optionnel, remplace l'icône auto
   // discord: "https://discord.gg/..."  -> optionnel, bouton Discord au survol
   // x: "https://x.com/..."  -> optionnel, bouton X au survol
-  // status: "discontinued" (rouge), "paused" (jaune) ou "active" (vert) -> petite étiquette à côté du nom ; enlève-le pour ne rien afficher
+  // status: "dev" (en développement, vert), "paused" (jaune), "discontinued" (rouge) ou "active" (vert) -> petite étiquette à côté du nom ; enlève-le pour ne rien afficher
   // roleFr: "..."  -> optionnel, rôle affiché quand le site est en français
 ];
 
@@ -467,7 +467,7 @@ const I18N = {
     act_studio: 'Working in Roblox Studio', act_blender: 'Working in Blender', act_code: 'Coding in {n}',
     act_moon: 'Animating in Moon Animator', act_draw: 'Drawing in {n}', act_roblox: 'Playing Roblox', act_other: 'Playing {n}',
     joinDiscord: 'Join the Discord', followX: 'Follow on X',
-    status_discontinued: 'discontinued', status_paused: 'paused', status_active: 'active', dmMe: 'DM me on Discord', openDiscord: 'Open my Discord profile',
+    status_discontinued: 'discontinued', status_paused: 'paused', status_active: 'active', status_dev: 'in development', dmMe: 'DM me on Discord', openDiscord: 'Open my Discord profile',
   },
   fr: {
     hi: 'salut, moi c\'est', sub: 'animateur roblox & un peu de tout le reste.',
@@ -480,7 +480,7 @@ const I18N = {
     act_studio: 'Bosse sur Roblox Studio', act_blender: 'Bosse sur Blender', act_code: 'Code sur {n}',
     act_moon: 'Anime sur Moon Animator', act_draw: 'Dessine sur {n}', act_roblox: 'Joue à Roblox', act_other: 'Joue à {n}',
     joinDiscord: 'Rejoindre le Discord', followX: 'Suivre sur X',
-    status_discontinued: 'arrêté', status_paused: 'en pause', status_active: 'en cours', dmMe: 'Écris-moi sur Discord', openDiscord: 'Ouvrir mon profil Discord',
+    status_discontinued: 'arrêté', status_paused: 'en pause', status_active: 'en cours', status_dev: 'en développement', dmMe: 'Écris-moi sur Discord', openDiscord: 'Ouvrir mon profil Discord',
   },
 };
 let LANG = document.documentElement.lang === 'fr' ? 'fr' : 'en';
