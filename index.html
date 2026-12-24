@@ -165,13 +165,19 @@
     .wip-drawer.open .wip-list li:nth-child(4) { transition-delay: 0.15s; }
     .game { display: flex; align-items: center; gap: calc(0.8rem * var(--s)); padding: calc(0.45rem * var(--s)) calc(0.5rem * var(--s)); margin: 0 calc(-0.5rem * var(--s)); border-radius: calc(6px * var(--s)); background-color: transparent; transition: background-color 0.35s ease; }
     .wip-list li:first-child .game { margin-top: calc(0.6rem * var(--s)); }
+    .ini { white-space: pre; }
+    .ini-rest { display: inline-grid; grid-template-columns: 0fr; vertical-align: bottom; opacity: 0; transition: grid-template-columns 0.45s cubic-bezier(.2,.8,.2,1), opacity 0.3s; }
+    .ini-rest > span { overflow: hidden; min-width: 0; }
+    .ini.open .ini-rest { grid-template-columns: 1fr; opacity: 1; }
+    @media (hover: none) { .ini-rest { grid-template-columns: 1fr; opacity: 1; } }   /* pas de survol sur mobile : nom complet */
     .wip-list li:hover a.game { background-color: var(--surface); transition-duration: 0.2s; }
     .game img, .game .noicon { width: calc(38px * var(--s)); height: calc(38px * var(--s)); border-radius: calc(8px * var(--s)); flex: none; background: var(--surface); object-fit: cover; }
     .game b { font-weight: 600; display: block; }
     .game small { color: var(--dim); font-size: calc(12px * var(--s)); }
     .game small .label { color: var(--faint); margin-right: 0.5em; }
     .game .playing { color: var(--online); }
-    .game-status { margin-left: 0.6em; font-size: calc(8.5px * var(--s)); font-weight: 400; letter-spacing: 0.02em; transition: opacity 0.28s ease; }
+    .st-gap { font-size: calc(8.5px * var(--s)); }
+    .game-status { white-space: nowrap; font-size: calc(8.5px * var(--s)); font-weight: 400; letter-spacing: 0.02em; transition: opacity 0.28s ease; }
     .i18n-swap .game-status { opacity: 0; }
     .game-status.st-discontinued { color: var(--dnd); }
     .game-status.st-paused { color: var(--idle); }
@@ -381,7 +387,7 @@ const CONFIG = {
 /* WHAT I'M WORKING ON — tes jeux Roblox. url = lien roblox.com/games/... (icône + joueurs en ligne auto).
    Laisse url vide si le jeu n'est pas encore public. Liste vide = bouton caché. */
 const GAMES = [
-  { name: "anime disasters survival", status: "dev", role: "basically everything", roleFr: "un peu de tout", url: "https://www.roblox.com/games/122836705404966/ANIME-DISASTERS-SURVIVAL" },
+  { name: "anime disasters survival", short: true, status: "dev", role: "basically everything", roleFr: "un peu de tout", url: "https://www.roblox.com/games/122836705404966/ANIME-DISASTERS-SURVIVAL" },
   { name: "aftershift", status: "discontinued", role: "basically everything", roleFr: "un peu de tout", url: "https://www.roblox.com/games/97049467136477/AFTERSHIFT", universeId: 10696463443, discord: "https://discord.gg/Y5gAFdphZ", x: "https://x.com/ZKRxJGG" },
   { name: "elder gate", status: "paused", role: "main animator", roleFr: "animateur principal", url: "https://www.roblox.com/games/104403529162136/Elder-Gate" },
   // icon: "icons/jeu.png"  -> optionnel, remplace l'icône auto
@@ -941,12 +947,22 @@ if (GAMES.length) {
     if (g.url) { row.href = g.url; row.target = '_blank'; row.rel = 'noopener'; }
     let icon = el('span', 'noicon');
     if (g.icon) { icon = el('img'); icon.src = g.icon; icon.alt = ''; }
-    const info = el('span'); const b = el('b', null, g.name);
+    const info = el('span'); const b = el('b', null, g.short ? '' : g.name);
+    if (g.short) {   // short: true → affiche les initiales, le nom complet se déroule au premier survol et reste affiché
+      const full = el('span', 'ini'); full.setAttribute('aria-hidden', 'true');
+      g.name.split(' ').forEach((w, i, all) => {
+        const rest = el('span', 'ini-rest'); rest.append(el('span', null, w.slice(1) + (i < all.length - 1 ? ' ' : '')));
+        full.append(w[0], rest);
+      });
+      b.append(full); row.setAttribute('aria-label', g.name);
+      // une fois déroulé, le nom reste complet (jusqu'au rechargement de la page)
+      ['mouseenter', 'focus'].forEach(ev => row.addEventListener(ev, () => full.classList.add('open'), { once: true }));
+    }
     if (g.status) {
       const tag = el('span', 'game-status st-' + g.status);
       const upd = () => { tag.textContent = t('status_' + g.status); };
       upd(); addEventListener('langchange', upd);
-      b.append(tag);
+      b.append(el('span', 'st-gap', ' '), tag);
     } const sm = el('small');
     const lab = el('span', 'label morph'), rt = el('span', 'role-txt morph');
     if (g.role) sm.prepend(lab, rt); else if (!g.url) sm.prepend(rt);
