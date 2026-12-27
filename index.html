@@ -240,8 +240,10 @@
 
     /* tactile : pas de survol, on montre une mini vignette dans la ligne */
     @media (hover: none), (max-width: 820px) {
-      .work-body { grid-template-columns: 1fr; }
+      .work-body { grid-template-columns: minmax(0, 1fr); }
       .work-view { display: none; }
+      .work-head { flex-wrap: wrap; justify-content: space-between; gap: calc(0.3rem * var(--s)) calc(1rem * var(--s)); }
+      .work-head::after { display: none; }
       .work-row .w-title { color: var(--text); }
       /* téléphone / petit écran : grandes cartes, miniature en image (la vidéo ne se charge qu'au toucher) */
       .work-list li + li { margin-top: calc(0.4rem * var(--s)); }
@@ -250,11 +252,36 @@
       .w-thumb video, .w-thumb canvas, .w-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
       .w-thumb .w-play { position: absolute; right: calc(0.6rem * var(--s)); bottom: calc(0.6rem * var(--s)); width: calc(34px * var(--s)); height: calc(34px * var(--s));
         border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--chip); color: var(--text); font-size: calc(12px * var(--s)); padding-left: 2px; }
-      .work-row .w-meta { display: block; }
+      .work-row .w-meta { display: block; white-space: normal; }
       .w-text { display: flex; flex-direction: column; }
       .work-row .w-arrow { display: none; }
     }
     .clip-demo { font-size: calc(10px * var(--s)); color: var(--faint); background: var(--chip); padding: 0 calc(0.35rem * var(--s)); border-radius: calc(4px * var(--s)); }
+
+    /* ── ONGLETS my work / my renders : la barre glisse sous l'onglet survolé, puis revient sous celui qui est choisi ── */
+    .tabs { position: relative; display: flex; gap: calc(1.2rem * var(--s)); flex: none; }
+    .tab { font-weight: 600; color: var(--faint); padding: calc(0.25rem * var(--s)) 0; transition: color 0.25s; }
+    .tab[hidden] { display: none; }
+    .tab:hover, .tab[aria-selected="true"] { color: var(--text); }
+    .tab-bar { position: absolute; left: 0; bottom: 0; width: 100px; height: calc(1.5px * var(--s)); border-radius: 2px; background: var(--text); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+    .tab-bar.anim { transition: transform 0.4s cubic-bezier(.2,.8,.2,1); }
+    .sorter { transition: opacity 0.25s, visibility 0s; }
+    .sorter.off { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
+    .pane { transition: opacity 0.2s ease; }
+    .pane[hidden] { display: none; }
+    .pane.fade { opacity: 0; }
+
+    /* ── RENDERS ── */
+    .rd-grid { --h: calc(190px * var(--s)); display: flex; flex-wrap: wrap; gap: calc(8px * var(--s)); margin-top: calc(0.8rem * var(--s)); }
+    /* chaque image garde son vrai format, les lignes se remplissent toutes seules */
+    .rd-item { flex: var(--r, 1.778) 1 calc(var(--h) * var(--r, 1.778)); max-width: calc(var(--h) * var(--r, 1.778) * 1.6); aspect-ratio: var(--r, 1.778); border-radius: calc(8px * var(--s)); overflow: hidden; background: var(--surface); cursor: pointer; }
+    .rd-item.demo { display: flex; align-items: center; justify-content: center; color: var(--faint); font-size: calc(12px * var(--s)); cursor: default; }
+    .rd-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    @media (max-width: 820px) { .rd-grid { --h: calc(140px * var(--s)); } }
+    @media (min-width: 821px) { .rd-grid::after { content: ''; flex: 1000 1 0; margin-left: calc(-8px * var(--s)); } }   /* la dernière ligne garde la même hauteur que les autres */
+    .rd-item:focus-visible { outline-offset: -3px; }
+    .player-frame.render { width: auto; aspect-ratio: auto; background: none; }
+    .player-frame.render img { width: auto; height: auto; max-width: calc(100vw - 2rem * var(--s)); max-height: calc(100vh - 3rem * var(--s)); }
 
     /* ── BOUTONS 88x31 ── */
     .bottom { margin-top: calc(4rem * var(--s)); }
@@ -348,12 +375,21 @@
   </section>
 
   <section class="work" aria-label="Work">
-    <div class="work-head" id="work-head"><span class="work-title morph" data-i18n="work">my work</span><div class="sorter" id="sorter" role="tablist" aria-label="Sort work"></div></div>
+    <div class="work-head" id="work-head"><div class="tabs" id="tabs" role="tablist">
+      <button class="tab" id="tab-work" role="tab" aria-selected="true" aria-controls="pane-work"><span class="morph" data-i18n="work">my work</span></button>
+      <button class="tab" id="tab-renders" role="tab" aria-selected="false" aria-controls="pane-renders"><span class="morph" data-i18n="renders">my renders</span></button>
+      <span class="tab-bar" id="tab-bar" aria-hidden="true"></span>
+    </div><div class="sorter" id="sorter" role="group" aria-label="Sort work"></div></div>
+    <div class="panes" id="panes">
+    <div class="pane" id="pane-work" role="tabpanel" aria-labelledby="tab-work">
     <p class="work-empty" id="work-empty" hidden data-i18n="empty">nothing here yet</p>
     <div class="showreel" id="showreel" hidden></div>
     <div class="work-body">
       <ul class="work-list" id="work"></ul>
       <div class="work-view" id="work-view" aria-hidden="true"></div>
+    </div>
+    </div>
+    <div class="pane" id="pane-renders" role="tabpanel" aria-labelledby="tab-renders" hidden><p class="work-empty" id="rd-soon" data-i18n="rdSoon" hidden>renders coming soon</p><div class="rd-grid" id="rd-grid"></div></div>
     </div>
     <div class="work-soon" id="work-soon" hidden><span data-i18n="soon">my work is coming soon</span></div>
   </section>
@@ -427,6 +463,20 @@ const PROJECTS = [
   // { title: "sword combo", type: "animation", where: "elder gate", clip: "work/sword-combo.mp4", full: "https://youtu.be/..." },
 ];
 
+/* MY RENDERS — tes renders, dans l'onglet « my renders » à côté de « my work ».
+   Mets tes images dans un dossier « renders » du repo, puis écris juste leur nom ici, dans l'ordre voulu.
+   Exemple : const RENDERS = ["sword.png", "gojo render.png"];
+   Majuscules et extension (.png / .jpg) doivent être exactement pareilles. Liste vide = l'onglet affiche « coming soon ».
+   ⚠️ PLACEHOLDERS : les lignes avec demo: true sont des cases vides, remplace-les par tes images. ratio = largeur / hauteur. */
+const RENDERS = [
+  { demo: true, ratio: 16/9 },
+  { demo: true, ratio: 4/5 },
+  { demo: true, ratio: 1 },
+  { demo: true, ratio: 16/9 },
+  { demo: true, ratio: 1 },
+  { demo: true, ratio: 16/9 },
+];
+
 /* Boutons 88x31 de potes (vide = caché). Ex : { img: "buttons/pote.gif", url: "https://..." } */
 const BADGES = [];
 
@@ -467,7 +517,7 @@ const I18N = {
     hi: "hi, i'm", sub: 'roblox animator & a bit of everything else.',
     open: 'open to cool projects', closed: 'not taking projects rn',
     wip: "what i'm working on", role: 'role:', notPublic: 'not public yet', playing: 'playing',
-    work: 'my work', empty: 'nothing here yet', soon: 'my work is coming soon', loading: 'loading…',
+    renders: 'my renders', rdSoon: 'renders coming soon', work: 'my work', empty: 'nothing here yet', soon: 'my work is coming soon', loading: 'loading…',
     all: 'all', animations: 'animations', vfx: 'vfx', builds: 'builds', models: 'models',
     online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', offline: 'Offline',
     notListening: 'not listening to anything',
@@ -480,7 +530,7 @@ const I18N = {
     hi: 'salut, moi c\'est', sub: 'animateur roblox & un peu de tout le reste.',
     open: 'ouvert aux projets cool', closed: 'pas dispo pour des projets',
     wip: 'sur quoi je bosse', role: 'rôle :', notPublic: 'pas encore public', playing: 'en jeu',
-    work: 'mon travail', empty: "rien pour l'instant", soon: 'mon travail arrive bientôt', loading: 'chargement…',
+    renders: 'mes renders', rdSoon: 'les renders arrivent bientôt', work: 'mon travail', empty: "rien pour l'instant", soon: 'mon travail arrive bientôt', loading: 'chargement…',
     all: 'tout', animations: 'animations', vfx: 'vfx', builds: 'builds', models: 'modèles',
     online: 'En ligne', idle: 'Absent', dnd: 'Ne pas déranger', offline: 'Hors ligne',
     notListening: "n'écoute rien",
@@ -886,7 +936,7 @@ if (SHOWREEL && ytId(SHOWREEL)) {
 
 const player = $('#player'), frame = $('#player-frame');
 function openWork(p, idx) {
-  frame.innerHTML = '';
+  frame.innerHTML = ''; frame.classList.toggle('render', !!p.render);
   const url = p.full || p.clip;
   if (p.demo && !url) { const cv = demoCanvas(idx); frame.append(cv); requestAnimationFrame(() => cv.play()); }
   else if (isImg(url)) { const im = el('img'); im.className = 'fade-media'; im.onload = () => im.classList.add('ready'); im.src = url; im.alt = p.title || ''; frame.append(im); }
@@ -904,6 +954,59 @@ function closePlayer() {
 }
 player.addEventListener('click', e => { if (e.target === player) closePlayer(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
+
+/* onglets my work / my renders */
+if ($('#tabs')) {
+  const tabs = $('#tabs'), bar = $('#tab-bar'), panes = $('#panes'), grid = $('#rd-grid');
+  const T = { work: $('#tab-work'), renders: $('#tab-renders') }, P = { work: $('#pane-work'), renders: $('#pane-renders') };
+  let cur = 'work', hover = null, run = 0;
+  $('#rd-soon').hidden = RENDERS.length > 0;
+
+  // barre : sous l'onglet survolé, sinon sous l'onglet choisi
+  const moveBar = (anim = true) => {
+    const b = hover || T[cur];
+    bar.classList.toggle('anim', anim);
+    bar.style.transform = `translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth / 100})`;
+  };
+  moveBar(false);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => moveBar(false)); Object.values(T).forEach(b => ro.observe(b)); }   // langue, police, taille d'écran
+  Object.values(T).forEach(b => b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { hover = b; moveBar(); } }));
+  tabs.addEventListener('pointerleave', () => { hover = null; moveBar(); });
+
+  // les renders ne se chargent qu'au moment utile (souris sur l'onglet ou clic)
+  let ready = null;
+  const load = () => ready || (ready = Promise.all(RENDERS.map(name => new Promise(done => {
+    if (name.demo) { const d = el('div', 'rd-item demo', 'soon'); d.style.setProperty('--r', name.ratio || 1.778); grid.append(d); return done(); }
+    const src = encodeURI(name.includes('/') ? name : 'renders/' + name).replace(/#/g, '%23');
+    const alt = name.split('/').pop().replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+    const b = el('button', 'rd-item'); b.setAttribute('aria-label', alt);
+    const im = el('img', 'fade-media'); im.alt = alt; im.decoding = 'async';
+    im.onload = () => { b.style.setProperty('--r', (im.naturalWidth / im.naturalHeight).toFixed(4)); im.classList.add('ready'); done(); };
+    im.onerror = () => { console.warn('render introuvable :', src); b.remove(); done(); };
+    im.src = src; b.append(im); grid.append(b);
+    b.addEventListener('click', () => openWork({ clip: src, title: alt, render: true }));
+  }))));
+  ['pointerenter', 'focus'].forEach(ev => T.renders.addEventListener(ev, load, { once: true }));
+
+  const wait = ms => new Promise(ok => setTimeout(ok, ms));
+  async function select(k) {
+    if (k === cur) return;
+    cur = k; const id = ++run;
+    for (const n in T) T[n].setAttribute('aria-selected', n === k);
+    $('#sorter').classList.toggle('off', k !== 'work');
+    moveBar();
+    // sur PC la hauteur reste celle de « my work » : changer d'onglet ne fait pas bouger la page
+    if (!P.work.hidden) panes.style.minHeight = matchMedia('(min-width: 821px)').matches ? P.work.offsetHeight + 'px' : '';
+    Object.values(P).forEach(p => p.classList.add('fade'));
+    await Promise.all([wait(200), k === 'renders' ? Promise.race([load(), wait(1200)]) : 0]);
+    if (id !== run) return;                       // on a recliqué entre-temps
+    for (const n in P) P[n].hidden = n !== k;
+    if (k === 'work') dispatchEvent(new Event('resize'));
+    P[k].offsetWidth; P[k].classList.remove('fade');
+  }
+  T.work.addEventListener('click', () => select('work'));
+  T.renders.addEventListener('click', () => select('renders'));
+}
 
 /* what i'm working on */
 if (GAMES.length) {
